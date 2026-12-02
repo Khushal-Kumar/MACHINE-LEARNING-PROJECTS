@@ -1,0 +1,12 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const modulePath='C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/@oai/artifact-tool/dist/artifact_tool.mjs';
+const {PresentationFile,FileBlob}=await import(pathToFileURL(modulePath).href);
+const deck=await PresentationFile.importPptx(await FileBlob.load('Project_Presentation.pptx'));
+console.log('slides',deck.slides.items.length);
+const preview=await deck.export({format:'png',montage:true});
+await fs.writeFile('tmp/project-presentation-montage.png',new Uint8Array(await preview.arrayBuffer()));
+const inspection=await deck.inspect({kind:'slide,textbox,shape,image,table,chart',maxChars:20000});
+await fs.writeFile('tmp/project-presentation-inspect.ndjson',inspection.ndjson,'utf8');
+const out=await PresentationFile.exportPptx(deck); await out.save('tmp/artifact-tool-roundtrip.pptx');

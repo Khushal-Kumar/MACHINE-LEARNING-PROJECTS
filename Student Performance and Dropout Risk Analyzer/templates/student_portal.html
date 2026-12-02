@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My student portal · Academic Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <header class="student-topbar"><a class="brand" href="{{ url_for('student_portal') }}"><span class="brand-mark">AI</span><span>Academic<br>Intelligence</span></a><div class="student-top-actions"><span>{{ session.get('username') }}</span><form action="{{ url_for('logout') }}" method="post"><button class="button button-secondary">Sign out</button></form></div></header>
+  <main class="student-content">
+    <div class="page-heading"><div><p class="eyebrow">STUDENT SPACE / MY RECORD</p><h1>My academic overview</h1><p class="muted">Your linked academic information and model-based support estimate.</p></div></div>
+    <div class="notice notice-neutral">This portal shows only the student record linked to your login. Model estimates are not guaranteed outcomes.</div>
+    <div class="student-portal-grid">
+      <section class="panel"><div class="panel-heading"><div><h2>My academic information</h2><p>Values from the institution's source record</p></div></div><div class="field-grid">{% for key,value in student.items() %}<div class="field-item"><span>{{ key|replace('_',' ')|title }}</span><strong>{{ value if value is not none else 'Not recorded' }}</strong></div>{% endfor %}</div></section>
+      <section class="panel"><div class="panel-heading"><div><h2>My model estimate</h2><p>Based on attendance, failed units and missed deadlines</p></div></div>
+        {% if estimate %}<span class="risk-tag {% if estimate.predicted_label|string == '1' %}risk-high{% elif estimate.predicted_label|string == '0' %}risk-low{% else %}risk-neutral{% endif %}">{% if estimate.predicted_label|string == '1' %}Dropout predicted{% elif estimate.predicted_label|string == '0' %}No dropout predicted{% else %}{{ estimate.predicted_label }}{% endif %}</span><p class="muted student-estimate-meta">{{ estimate.model_name }} · {{ estimate.created_at }}</p><div class="prob-list">{% for label,probability in estimate.probabilities.items() %}<div class="prob-row"><span>{% if label|string == '1' %}Dropout{% elif label|string == '0' %}No dropout{% else %}{{ label }}{% endif %}</span><div class="prob-track"><i style="width:{{ (probability * 100)|round(1) }}%"></i></div><strong>{{ '%.1f'|format(probability * 100) }}%</strong></div>{% endfor %}</div>{% else %}<p class="muted">A model estimate is not available for this record.</p>{% endif %}
+        <button class="button button-primary" id="refreshEstimate" type="button">Update my estimate</button>
+        <a class="button button-secondary student-report-link" href="{{ url_for('report_student', source_id=source_id) }}">Open my report</a>
+      </section>
+      <section class="panel"><div class="panel-heading"><div><h2>Support suggestions</h2><p>General guidance based on available indicators</p></div></div><ul class="observation-list">{% for tip in recommendations %}<li>{{ tip }}</li>{% endfor %}</ul><p class="footnote">These are general suggestions. Talk with your academic adviser about support that fits your situation.</p></section>
+      <section class="panel"><div class="panel-heading"><div><h2>Change password</h2><p>Use a new password with at least 12 characters</p></div></div><form id="studentPasswordForm" class="form-stack"><label>Current password<input name="current_password" type="password" required autocomplete="current-password"></label><label>New password<input name="new_password" type="password" required minlength="12" autocomplete="new-password"></label><button class="button button-secondary">Update password</button></form></section>
+    </div>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    const toast=(message)=>{const el=document.querySelector('#toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3200)};
+    document.querySelector('#refreshEstimate').addEventListener('click',async()=>{try{const response=await fetch('{{ url_for("student_update_estimate") }}',{method:'POST'});const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not update estimate');location.reload()}catch(error){toast(error.message)}});
+    document.querySelector('#studentPasswordForm').addEventListener('submit',async event=>{event.preventDefault();const payload=Object.fromEntries(new FormData(event.currentTarget));try{const response=await fetch('{{ url_for("student_change_password") }}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not update password');event.currentTarget.reset();toast(result.message)}catch(error){toast(error.message)}});
+  </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Overview{% endblock %} · Student Performance Analyser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark"><i class="bi bi-bar-chart-line"></i></span><span>Academic<br>Intelligence</span></a>
+    <div class="side-label">WORKSPACE</div>
+    <nav class="side-nav" aria-label="Primary navigation">
+      <a class="nav-link {{ 'active' if page == 'overview' else '' }}" href="{{ url_for('dashboard') }}"><i class="bi bi-grid-1x2"></i>Overview</a>
+      <a class="nav-link {{ 'active' if page == 'students' else '' }}" href="{{ url_for('students') }}"><i class="bi bi-people"></i>Students</a>
+      <a class="nav-link {{ 'active' if page == 'prediction' else '' }}" href="{{ url_for('prediction_page') }}"><i class="bi bi-crosshair2"></i>Risk prediction</a>
+      <a class="nav-link {{ 'active' if page == 'analytics' else '' }}" href="{{ url_for('analytics_page') }}"><i class="bi bi-bar-chart"></i>Academic analytics</a>
+      <a class="nav-link {{ 'active' if page == 'risk' else '' }}" href="{{ url_for('risk_page') }}"><i class="bi bi-exclamation-diamond"></i>At-risk students</a>
+      <a class="nav-link {{ 'active' if page == 'model' else '' }}" href="{{ url_for('model_page') }}"><i class="bi bi-diagram-3"></i>Model insights</a>
+      <a class="nav-link {{ 'active' if page == 'reports' else '' }}" href="{{ url_for('reports_page') }}"><i class="bi bi-file-earmark-text"></i>Reports</a>
+    </nav>
+    <div class="sidebar-bottom"><div class="side-label">PROJECT</div><div class="project-note">Student support through<br>clear, explainable evidence.</div><div class="user-chip"><span class="avatar">{{ (session.get('username','A')[:1] or 'A')|upper }}</span><span><strong>{{ session.get('username','Administrator') }}</strong><small>Administrator</small></span><form action="{{ url_for('logout') }}" method="post"><button class="icon-button" title="Sign out" aria-label="Sign out"><i class="bi bi-box-arrow-right"></i></button></form></div></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><button class="icon-button menu-toggle" id="menuToggle" aria-label="Open navigation"><i class="bi bi-list"></i></button><div class="breadcrumbs"><span>Workspace</span><i class="bi bi-chevron-right"></i><strong>{% block crumb %}Overview{% endblock %}</strong></div><div class="topbar-right"><span class="status-dot"></span><span>Local workspace</span></div></header>
+    <div class="content-wrap">{% block content %}{% endblock %}</div>
+  </main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body></html>

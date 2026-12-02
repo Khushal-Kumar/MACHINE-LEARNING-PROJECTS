@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Student performance report</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <style>
+    .report-section{margin-top:26px;break-inside:avoid}.report-section h2{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+    .report-estimate{padding:15px;background:var(--blue-pale);border:1px solid #dce5e8;border-radius:6px}
+    .report-estimate strong{font-size:17px}.report-actions{display:flex;justify-content:flex-end}
+    @media print{.print-actions{display:none}.report-page{background:white;padding:0}.report-sheet{box-shadow:none;border:0;max-width:none;padding:20px}.report-section{break-inside:avoid}}
+  </style>
+</head>
+<body class="report-page">
+  <main class="report-sheet">
+    <div class="report-top">
+      <div><p class="eyebrow">ACADEMIC INTELLIGENCE</p><h1>Student performance report</h1></div>
+      <button class="button button-primary print-actions" onclick="window.print()">Print / Save PDF</button>
+    </div>
+    <p class="muted">Generated {{ generated }}</p>
+    <section class="report-section">
+      <h2>Student information</h2>
+      <dl class="report-fields">{% for key,value in student.items() %}<div><dt>{{ key }}</dt><dd>{{ value if value is not none else 'Not recorded' }}</dd></div>{% endfor %}</dl>
+    </section>
+    <section class="report-section">
+      <h2>Latest model estimate</h2>
+      {% if prediction %}
+      <div class="report-estimate">
+        <p><strong>{% if prediction.predicted_label == '1' %}Dropout predicted{% elif prediction.predicted_label == '0' %}No dropout predicted{% else %}{{ prediction.predicted_label }}{% endif %}</strong></p>
+        <p class="muted">{{ prediction.model_name }} · {{ prediction.created_at }}</p>
+        {% if prediction.probabilities %}<ul class="observation-list">{% for label, probability in prediction.probabilities.items() %}<li>{% if label == '1' %}Dropout predicted{% elif label == '0' %}No dropout predicted{% else %}{{ label }}{% endif %}: {{ '%.1f'|format(probability * 100) }}%</li>{% endfor %}</ul>{% endif %}
+      </div>
+      {% else %}<p>A model estimate is unavailable for this record. Check that the saved model and its input fields are available.</p>{% endif %}
+    </section>
+    <section class="report-section">
+      <h2>General support suggestions</h2>
+      <ul class="observation-list">{% for item in recommendations %}<li>{{ item }}</li>{% else %}<li>No rule-based concerns were identified from the available indicators. Review the full profile with the student.</li>{% endfor %}</ul>
+      <p class="footnote">Suggestions are general academic guidance, not a diagnosis. Predictions are estimates, not guaranteed future outcomes.</p>
+    </section>
+  </main>
+</body>
+</html>

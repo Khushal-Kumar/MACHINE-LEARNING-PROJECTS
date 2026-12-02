@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Model insights{% endblock %}
+{% block crumb %}Model insights{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">ACADEMIC INTELLIGENCE / MACHINE LEARNING</p><h1>Model insights</h1><p class="muted">Compare both classifiers and choose which one powers predictions.</p></div>
+  <label class="model-picker">Prediction model<select id="modelSelector" aria-label="Prediction model"><option>Loading models…</option></select></label>
+</div>
+<div id="modelNotice" class="notice hidden"></div>
+<div id="modelContent" class="hidden">
+  <section class="metric-grid metric-grid-three" id="modelMetrics"></section>
+  <section class="chart-grid">
+    <article class="panel chart-panel"><div class="panel-heading"><div><h2>Model comparison</h2><p>Weighted metrics on the held-out test set</p></div></div><div class="table-scroll"><table id="modelTable"></table></div></article>
+    <article class="panel chart-panel"><div class="panel-heading"><div><h2>Selected model confusion matrix</h2><p>Rows are actual labels; columns are model estimates</p></div></div><div class="table-scroll"><table id="confusionTable"></table></div></article>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Decision tree feature importance</h2><p>Top features used by the Decision Tree comparison model</p></div></div>
+    <div id="featureImportanceList" class="feature-importance-list"></div>
+    <p id="importanceEmpty" class="muted hidden">Feature importance could not be calculated from this dataset.</p>
+  </section>
+  <p class="footnote">Precision describes correctness among positive predictions; recall describes how many actual positives were found. F1 balances precision and recall. Weighted metrics account for class sizes. Decision tree feature importance describes model behaviour and does not establish causation.</p>
+</div>
+{% endblock %}
