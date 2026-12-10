@@ -56,11 +56,12 @@ Open `http://127.0.0.1:5000`. The trained Joblib bundle contains the preprocessi
 - Searchable and paginated historical records generated from actual CSV columns.
 - Separate SQLite-backed application records with schema-validated add, edit, and delete operations.
 - Individual source record profile and printable browser PDF report.
-- Decision Tree and Logistic Regression with median/mode imputation, one-hot encoding, and numeric scaling inside a leakage-safe pipeline.
-- 80:20 holdout split with stratification when possible; comparison by weighted F1 and recall.
-- Model Insights lets the admin switch between the saved Decision Tree and Logistic Regression; the selected model is used by new predictions and at-risk scoring.
+- Six classifiers: Decision Tree, Logistic Regression, Gaussian Naive Bayes, K-Nearest Neighbors, Random Forest, and a probability-calibrated linear Support Vector Machine. Median/mode imputation, one-hot encoding, and numeric scaling are fitted inside leakage-safe pipelines.
+- Prediction uses age, weekly work hours, course type, study mode, semester, units enrolled, attendance rate, assignment submission rate, library visits, extracurricular participation, missed deadlines, stress level, and sleep hours. `person_id` is excluded.
+- 80:20 stratified holdout split; comparison of all six models by weighted F1 and recall, with accuracy also reported. Scores depend on the dataset and are not guaranteed to reach 90%.
+- Model Insights compares all six saved classifiers and lets the admin select one; the selected model is used by new predictions and at-risk scoring.
 - Risk estimates and probabilities from the saved model; estimates are clearly distinguished from observed target labels.
-- A compact risk prediction form using the three strongest model indicators: failed units, missed deadlines, and attendance.
+- Risk prediction through the 13 selected academic, engagement, and study-context indicators listed above.
 - General rules-based suggestions only when matching indicators are present.
 - SQLite admin account, operational student records, and prediction history.
 - CSV download of the source dataset.

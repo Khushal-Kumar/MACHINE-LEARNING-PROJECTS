@@ -24,10 +24,11 @@ STUDENT_COLUMNS = (
     "assignments_submitted_rate", "library_visits_per_month",
     "extracurricular_activities", "missed_deadlines", "stress_level", "sleep_hours",
 )
-# The compact prediction form uses the three strongest Decision Tree signals
-# from the inspected, selected-column training run.
 MODEL_FEATURE_COLUMNS = (
-    "units_failed", "missed_deadlines", "attendance_rate",
+    "age", "weekly_work_hours", "course_type", "study_mode", "semester",
+    "units_enrolled", "attendance_rate", "assignments_submitted_rate",
+    "library_visits_per_month", "extracurricular_activities",
+    "missed_deadlines", "stress_level", "sleep_hours",
 )
 FLAG_COLUMNS = (
     "disability_status", "scholarship_holder", "part_time_job",

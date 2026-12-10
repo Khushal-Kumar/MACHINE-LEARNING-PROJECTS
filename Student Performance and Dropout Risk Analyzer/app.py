@@ -431,7 +431,7 @@ def api_model():
             names = tree.named_steps["preprocess"].get_feature_names_out()
             importance = sorted(({"feature": str(n), "value": float(v)} for n, v in zip(names, classifier.feature_importances_) if v > 0),
                                 key=lambda x: x["value"], reverse=True)[:15]
-    return jsonify({"available": True, "selected_model": bundle["model_name"], "available_models": list(bundle.get("pipelines", {bundle["model_name"]: bundle["pipeline"]})), "target": bundle["target"], "metrics": bundle["metrics"], "features": bundle["features"], "feature_types": bundle.get("feature_types", {}), "feature_options": bundle.get("feature_options", {}), "classes": bundle["classes"], "trained_rows": bundle["trained_rows"], "test_rows": bundle["test_rows"], "feature_importance": importance})
+    return jsonify({"available": True, "selected_model": bundle["model_name"], "available_models": list(bundle.get("pipelines", {bundle["model_name"]: bundle["pipeline"]})), "target": bundle["target"], "metrics": bundle["metrics"], "features": bundle["features"], "feature_types": bundle.get("feature_types", {}), "feature_options": bundle.get("feature_options", {}), "feature_bounds": bundle.get("feature_bounds", {}), "feature_steps": bundle.get("feature_steps", {}), "classes": bundle["classes"], "trained_rows": bundle["trained_rows"], "test_rows": bundle["test_rows"], "feature_importance": importance})
 
 
 @app.post("/api/model/select")

@@ -86,26 +86,39 @@ class ProjectChecks(unittest.TestCase):
 
     def test_training_pipeline_predicts_and_records_real_metrics(self):
         # This deterministic fixture exists only during this unit test.
-        df = pd.DataFrame({"attendance_rate": [40 + (i % 50) for i in range(50)],
-                           "units_failed": [i % 5 for i in range(50)],
-                           "missed_deadlines": [i % 4 for i in range(50)],
-                           "outcome": ["high" if i % 5 >= 3 else "low" for i in range(50)]})
+        df = pd.DataFrame({
+            "age": [18 + i % 10 for i in range(50)], "weekly_work_hours": [i % 36 for i in range(50)],
+            "course_type": ["STEM" if i % 2 else "Business" for i in range(50)],
+            "study_mode": ["Full-time" if i % 3 else "Online" for i in range(50)],
+            "semester": [1 + i % 8 for i in range(50)], "units_enrolled": [4 + i % 8 for i in range(50)],
+            "attendance_rate": [40 + i % 50 for i in range(50)],
+            "assignments_submitted_rate": [45 + i % 55 for i in range(50)],
+            "library_visits_per_month": [i % 20 for i in range(50)],
+            "extracurricular_activities": [i % 2 for i in range(50)],
+            "missed_deadlines": [i % 4 for i in range(50)],
+            "stress_level": [1 + i % 10 for i in range(50)],
+            "sleep_hours": [5 + (i % 40) / 10 for i in range(50)],
+            "outcome": ["high" if i % 5 >= 3 else "low" for i in range(50)]})
         df.to_csv(webapp.DATA_PATH, index=False)
         result = train(webapp.DATA_PATH, "outcome", webapp.MODEL_PATH)
         bundle = webapp.load_model(webapp.MODEL_PATH)
-        estimate = predict(bundle, {"attendance_rate": 61, "units_failed": 3, "missed_deadlines": 2})
+        estimate_input = {"age": 22, "weekly_work_hours": 20, "course_type": "STEM", "study_mode": "Full-time",
+                          "semester": 3, "units_enrolled": 8, "attendance_rate": 61,
+                          "assignments_submitted_rate": 70, "library_visits_per_month": 4,
+                          "extracurricular_activities": "Yes", "missed_deadlines": 2,
+                          "stress_level": 5, "sleep_hours": 7.0}
+        estimate = predict(bundle, estimate_input)
         self.assertIn(estimate["label"], {"low", "high"})
-        self.assertEqual(set(bundle["metrics"]), {"Decision Tree", "Logistic Regression"})
+        self.assertEqual(len(bundle["metrics"]), 6)
         self.assertEqual(result["rows"], 50)
         self.login()
-        estimate_input = {"attendance_rate": 61, "units_failed": 3, "missed_deadlines": 2}
         estimate_response = self.client.post("/api/predict", json={"features": estimate_input})
         self.assertEqual(estimate_response.status_code, 200)
         self.assertEqual(self.client.post("/api/what-if", json={}).status_code, 404)
         model_response = self.client.get("/api/model").json
         self.assertTrue(model_response["available"])
         self.assertTrue(model_response["feature_importance"])
-        self.assertEqual(set(model_response["available_models"]), {"Decision Tree", "Logistic Regression"})
+        self.assertEqual(len(model_response["available_models"]), 6)
         switched = self.client.post("/api/model/select", json={"model_name": "Decision Tree"})
         self.assertEqual(switched.status_code, 200)
         self.assertEqual(self.client.get("/api/model").json["selected_model"], "Decision Tree")

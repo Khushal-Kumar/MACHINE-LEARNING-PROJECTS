@@ -13,8 +13,9 @@ def make_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
     num_pipe = Pipeline([("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())])
     cat_pipe = Pipeline([("impute", SimpleImputer(strategy="most_frequent")),
                          ("encode", OneHotEncoder(handle_unknown="ignore"))])
+    # GaussianNB needs dense values; this small fixed feature set stays modest in memory.
     return ColumnTransformer([("numeric", num_pipe, numeric), ("categorical", cat_pipe, categorical)],
-                             remainder="drop")
+                             remainder="drop", sparse_threshold=0)
 
 
 def model_input_frame(frame: pd.DataFrame) -> pd.DataFrame:

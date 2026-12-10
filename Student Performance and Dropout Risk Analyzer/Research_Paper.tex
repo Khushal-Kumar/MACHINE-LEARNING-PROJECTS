@@ -1,0 +1,171 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=blue!40!black,citecolor=blue!40!black,urlcolor=blue!40!black}
+\definecolor{muted}{HTML}{586D7A}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}\lhead{\small\color{muted}Student Performance and Dropout Risk Analyser}
+\rhead{\small\color{muted}Research Paper}\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}\setlength{\headheight}{14pt}
+\title{\Large\bfseries Student Performance and Dropout Risk Analysis Using Machine Learning: Design and Evaluation of a Web-Based Prototype}
+\author{\large Khushal Kumar\\
+\small Department of Computer Science and Engineering\\
+\small Central University of Haryana, Mahendragarh, Haryana, India\\
+\small Roll No. 231626 \quad Course: BT CS 704\\
+\small Academic Session 2023--2027\\
+\small Supervisor: Dr. Kushwant Singh}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+\begin{center}\small\color{muted}Student project manuscript based on the implemented application and saved evaluation results\end{center}
+\vspace{0.4em}
+\begin{abstract}
+This paper presents the design and evaluation of a lightweight web application for exploring student academic records and estimating dropout risk. The system uses a public Kaggle dataset containing 100,000 records and compares six classifiers: Decision Tree, Logistic Regression, Gaussian Naive Bayes, K-Nearest Neighbors, Random Forest, and a probability-calibrated linear Support Vector Machine. Each model uses 13 selected academic, engagement, demographic-context, and study indicators. An 80:20 stratified holdout split was used. Random Forest achieved the highest weighted F1-score (75.97\%) and was selected for new estimates. Its accuracy was 77.04\%; for the dropout-labelled class, precision was 69.16\% and recall was 51.01\%. Accuracy remained below the aspirational 90\% target, so no claim of 90\% performance is made. These results do not establish generalization to another institution or show that any indicator causes dropout. Predictions are prompts for human review, not decisions about students.
+\end{abstract}
+\textbf{Keywords:} educational data mining, student analytics, dropout risk, classification, explainable machine learning
+
+\section{Introduction}
+Students may struggle for more than one reason. Academic progress, participation, personal circumstances, and institutional support can all matter, while a single record rarely explains a student's situation by itself. Staff reviewing many records may still benefit from a concise way to notice patterns and decide which students should receive a closer conversation.
+
+This project, \textit{Student Performance and Dropout Risk Analyser}, combines descriptive analytics with a binary classification workflow. It reads historical records from a Kaggle CSV, displays summaries and charts in a browser, and provides an estimate from a saved scikit-learn pipeline. It also stores prediction history and offers general, rule-based support suggestions. Its purpose is to make data and model outputs visible in one place, not to automate academic decisions.
+
+The model uses 13 requested fields: age, weekly work hours, course type, study mode, semester, units enrolled, attendance rate, assignment submission rate, library visits per month, extracurricular participation, missed deadlines, stress level, and sleep hours. The student identifier is excluded. These inputs cover more academic and study context while remaining explicit about the information used. They do not represent the full range of circumstances that may affect continuation in higher education.
+
+The paper examines three questions: how the dataset can be explored through a usable web application; how six familiar classifiers compare when trained on the same indicators and holdout records; and what cautions are needed before interpreting a risk estimate.
+
+\section{Related Work}
+Machine learning has been used to identify students who may benefit from academic support, but performance depends on the population, timing of observations, and definition of the target. In a study of 14,495 undergraduate records, Gonzalez-Nucamendi and colleagues found that a default probability threshold could miss many dropout cases when outcomes were imbalanced. Their threshold analysis described the trade-off between identifying dropout cases and making correct predictions overall \cite{gonzalez}. This supports reporting class-specific results in addition to an overall score.
+
+Vaarma and Li studied Finnish higher education records using transcript, demographic, and learning-management-system information. Their analysis identified failed courses, accumulated credits, and platform activity as useful predictors, while the importance of predictors and model performance changed over the semester \cite{vaarma}. The present project includes study-context and engagement measures, but it has no time series or learning-management-system activity. Its random holdout cannot establish how predictive performance changes over time.
+
+Recent work has placed reproducibility and interpretation alongside prediction quality. Bettahi, Belouadha, and Harroud benchmarked multiple classifiers and added feature explanations and subgroup reporting on a separate higher-education dataset \cite{bettahi}. That work illustrates an evaluation standard beyond what this student project implements. The current goal is a small, understandable application; external validation and subgroup auditing remain future work.
+
+These studies motivated two choices: compare several familiar classifiers on a fixed split, and avoid presenting overall accuracy as the only meaningful result. Their data and settings differ from the Kaggle file used here, so their reported scores are not directly comparable with this experiment.
+
+\section{Dataset and Methods}
+\subsection{Dataset and preparation}
+The application was trained on the Kaggle dataset \textit{Student Academic Performance and Dropout Risk} \cite{dataset}. The local CSV contained 100,000 rows and 34 columns. Its target field, \texttt{dropout}, contained 0 for 67,996 rows and 1 for 32,004 rows. The file had no missing cells or duplicate rows, and \texttt{person\_id} was unique for all records. This identifier was not used as a predictor.
+
+The training code selected 13 fields: \texttt{age}, \texttt{weekly\_work\_hours}, \texttt{course\_type}, \texttt{study\_mode}, \texttt{semester}, \texttt{units\_enrolled}, \texttt{attendance\_rate}, \texttt{assignments\_submitted\_rate}, \texttt{library\_visits\_per\_month}, \texttt{extracurricular\_activities}, \texttt{missed\_deadlines}, \texttt{stress\_level}, and \texttt{sleep\_hours}. The identifier is not a predictor. Course and study-mode categories are mode-imputed and one-hot encoded. Numeric fields are median-imputed and standardized. The binary activity flag is represented as Yes/No. These transformations are inside each scikit-learn pipeline, so preprocessing is fitted on the training records only and the same feature ordering is used during inference.
+
+The application interprets target value 1 as a dropout outcome and 0 as no dropout, based on the field name and project configuration. The CSV does not contain a separate data dictionary. This mapping should be checked against the dataset publisher's documentation before the estimate is used beyond demonstration.
+
+\subsection{Train-test split and classifiers}
+The data was divided once into 80\% training records (80,000) and 20\% held-out records (20,000), with random seed 42 and stratification by target class. Stratification preserves approximately the same class proportions in both partitions. Each model used the same split. The held-out records were not used to fit preprocessing transformations or classifier parameters.
+
+Six supervised classifiers were trained. The Decision Tree used bounded depth and minimum leaf constraints. Logistic Regression provides a linear decision boundary after scaling. Gaussian Naive Bayes estimates class probabilities under a conditional-independence assumption. K-Nearest Neighbors uses 11 neighbors and distance weights. Random Forest averages votes from 250 constrained decision trees. The Support Vector Machine uses a linear maximum-margin classifier; sigmoid calibration on training folds supplies probability estimates for the application. These are conventional methods and the implementation does not use deep learning.
+
+For logistic models, the probability for the dropout-labelled class can be written as
+\[
+P(y=1\mid x)=\frac{1}{1+\exp[-(\beta_0+\sum_{j=1}^{13}\beta_j x_j)]},
+\]
+where \(x\) is the processed indicator vector and \(\beta\) contains learned coefficients. A classifier converts its probability or decision score into a class label using its decision rule. A displayed probability is an output of a fitted model, not a direct measurement of a student's future.
+
+\subsection{Evaluation and selection}
+The classifiers were compared using accuracy, weighted precision, weighted recall, weighted F1-score, and a confusion matrix. Precision measures the proportion of predicted members of a class that are correct. Recall measures the proportion of actual members of a class that the model identifies. For class \(c\), F1 is the harmonic mean of precision and recall:
+\[
+F1_c=2\frac{P_cR_c}{P_c+R_c},\qquad
+F1_{\mathrm{weighted}}=\sum_c \frac{n_c}{N}F1_c.
+\]
+The training script selected the model with the greatest weighted F1-score, with weighted recall and accuracy as subsequent tie-breakers. The chosen classifier is saved with its preprocessing pipeline using Joblib. For interpretation, the application displays the Decision Tree's split-based feature importance even when another model is selected. Importance describes model behavior and does not show that an input causes dropout.
+
+\section{Results}
+\subsection{Comparison of classifiers}
+The comparison table reports metrics from the same 20,000 held-out records. Random Forest had the highest weighted F1-score, 75.97\%, and was selected automatically. Its accuracy was 77.04\%. This single split does not establish that it will perform best on a different cohort.
+
+\begin{table}[ht]
+\centering
+\caption{Held-out performance for the six classifiers}
+\label{tab:models}\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Accuracy & W. precision & W. recall & W. F1 & Dropout precision & Dropout recall\\
+\midrule
+Decision Tree & 73.74\% & 72.59\% & 73.74\% & 72.76\% & 61.50\% & 47.96\%\\
+Logistic Regression & 75.82\% & 74.79\% & 75.82\% & 74.51\% & 67.35\% & 47.45\%\\
+Gaussian Naive Bayes & 74.01\% & 73.10\% & 74.01\% & 73.34\% & 61.23\% & 51.23\%\\
+K-Nearest Neighbors & 73.82\% & 72.46\% & 73.82\% & 72.31\% & 63.17\% & 43.62\%\\
+Random Forest (selected) & 77.04\% & 76.17\% & 77.04\% & 75.97\% & 69.16\% & 51.01\%\\
+Support Vector Machine & 75.81\% & 74.77\% & 75.81\% & 74.50\% & 67.32\% & 47.46\%\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Accuracy alone hides differences in the dropout-labelled class. Random Forest had the highest dropout precision (69.16\%) among these models, but identified 51.01\% of actual dropout-labelled test records. Weighted F1 was used for selection to balance class-level performance; the selected model therefore should not be treated as optimal for every student-support objective. If missing a student who needs help is more costly than reviewing an unnecessary alert, an institution would need to choose and validate a threshold for that priority.
+
+\subsection{Selected-model confusion matrix}
+The confusion matrix shows the selected Random Forest's errors. Under the configured label mapping, the model correctly identified 3,265 dropout-labelled records and missed 3,136. It marked 1,456 non-dropout-labelled records as dropout. These two errors have different consequences: a missed case may not receive a timely conversation, while a false alert may prompt unnecessary follow-up. The matrix makes both visible.
+
+\begin{table}[ht]
+\centering
+\caption{Random Forest confusion matrix (rows: observed label; columns: predicted label)}
+\label{tab:confusion}
+\begin{tabular}{lrr}
+\toprule
+ & Predicted 0 & Predicted 1\\
+\midrule
+Observed 0 & 12,143 & 1,456\\
+Observed 1 & 3,136 & 3,265\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the dropout-labelled class, precision was 69.16\% and recall was 51.01\%. In plain terms, about seven out of ten records flagged as dropout had that label in the holdout data, while the classifier found about half of the records carrying the label. These figures describe this dataset split, not guaranteed outcomes for live students.
+
+\subsection{Decision Tree feature importance}
+The Decision Tree's split-based importance ranks the fields it used to separate classes in this fit. Library visits per month (29.57\%), missed deadlines (18.48\%), attendance rate (16.45\%), and assignment submission rate (11.66\%) were the largest values. These values describe the fitted tree, not the selected Random Forest, and do not establish causation. Correlated inputs or another sample could produce a different ranking.
+
+\begin{table}[ht]
+\centering
+\caption{Decision Tree split-based feature importance}
+\begin{tabular}{lr}
+\toprule
+Input feature & Relative importance\\
+\midrule
+Library visits per month & 29.57\%\\
+Missed deadlines & 18.48\%\\
+Attendance rate & 16.45\%\\
+Assignments submitted rate & 11.66\%\\
+Stress level & 4.58\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Application Design}
+The system is implemented with Flask, HTML, CSS, and vanilla JavaScript. Pandas reads the CSV and calculates descriptive summaries; Chart.js renders browser charts. SQLite stores application-managed records, accounts, and prediction history separately from the source CSV. Scikit-learn pipelines perform preprocessing and inference, and Joblib stores the trained model bundle and evaluation results.
+
+The overview and analytics pages show calculations from the loaded data. The student page exposes selected source fields and supports search, pagination, and CSV export. The risk-prediction page accepts the 13 selected model inputs and sends them to the Flask backend, which validates values and calls the saved pipeline. A prediction record stores the model name, predicted label, probability information when available, submitted inputs, and timestamp. The at-risk page lists saved model predictions rather than treating the dataset's observed target as a prediction.
+
+Support suggestions are generated by simple rules linked to available indicators. For example, a high number of failed units can prompt a suggestion to review weak subjects with an academic mentor. These generic suggestions are separate from the classifier. The interface states that an estimate is not a guaranteed future outcome and is intended to support human review.
+
+\section{Discussion and Limitations}
+The six classifiers achieved weighted F1-scores between 72.31\% and 75.97\% on this holdout. Random Forest was selected with 77.04\% accuracy and 75.97\% weighted F1. Its dropout-class recall of 51.01\% means that it missed about half of the dropout-labelled test records. The aspirational 90\% accuracy was not reached; changing the target after seeing the holdout would risk overfitting and was not done. This limitation should remain visible to anyone using the at-risk list.
+
+There are further limits. First, the evaluation uses one random split rather than repeated cross-validation or a later-semester test. Second, the target encoding and dataset provenance should be confirmed from publisher documentation. Third, the public file was not tested against records from Central University of Haryana or another institution. Fourth, probability calibration was not evaluated; a displayed value such as 60\% should not automatically be read as a reliable 60\% real-world chance. Fifth, subgroup performance and fairness were not assessed. Finally, an observational classifier cannot determine whether changing attendance or another input would change a student's outcome.
+
+These limits shape responsible use. An educator should verify the record, speak with the student, and consider context before offering support. The prediction should not be used by itself to deny admission, scholarships, progression, or another opportunity. Institutional use would require verified labels, privacy and access controls, prospective or temporal validation, threshold review with educators, calibration analysis, and subgroup evaluation.
+
+\section{Conclusion}
+This paper presented an academic analytics application and a six-classifier comparison on a public dataset. With the 13 requested indicators and a stratified 80:20 split, Random Forest achieved the highest weighted F1-score (75.97\%) and was selected for new estimates. Its accuracy was 77.04\%, with 51.01\% recall for the dropout-labelled class. The requested 90\% accuracy was not achieved on this dataset using a held-out evaluation. Error trade-offs and external validity remain important limitations.
+
+The contribution is a compact Flask-based prototype that brings dataset summaries, classifier comparison, individual estimates, prediction history, and support suggestions into one workflow. The evaluation is an initial demonstration. Broader claims about student dropout require a verified target definition and validation on independent, institution-specific data.
+
+\section*{Acknowledgment}
+The author acknowledges the project supervision of Dr. Kushwant Singh and the academic support of the Department of Computer Science and Engineering, Central University of Haryana. Dr. Vipin Kumar is the Head of Department.
+
+\begin{thebibliography}{9}
+\bibitem{dataset} mohankrishnathalla, "Student Academic Performance and Dropout Risk" [Dataset], Kaggle. [Online]. Available: \url{https://www.kaggle.com/datasets/mohankrishnathalla/student-academic-performance-and-dropout-risk}. Accessed Dec. 11, 2026.
+\bibitem{gonzalez} A. Gonzalez-Nucamendi, J. Noguez, L. Neri, V. Robledo-Rella, and R. M. G. Garc\'ia-Castel\'an, "Predictive analytics study to determine undergraduate students at risk of dropout," \textit{Frontiers in Education}, vol. 8, art. 1244686, 2023, doi: 10.3389/feduc.2023.1244686.
+\bibitem{vaarma} M. Vaarma and H. Li, "Predicting student dropouts with machine learning: An empirical study in Finnish higher education," \textit{Technology in Society}, vol. 76, art. 102474, 2024, doi: 10.1016/j.techsoc.2024.102474.
+\bibitem{bettahi} A. Bettahi, F.-Z. Belouadha, and H. Harroud, "A modular and explainable machine learning pipeline for student dropout prediction in higher education," \textit{Algorithms}, vol. 18, no. 10, art. 662, 2025, doi: 10.3390/a18100662.
+\end{thebibliography}
+\end{document}
